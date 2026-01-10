@@ -8,32 +8,22 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class AuthLoginResource extends JsonResource
 {
+    private UserResource $userResource;
     public function __construct(private readonly LoginResultDto $loginResult)
     {
         parent::__construct($loginResult->user);
+        $this->userResource = new UserResource($loginResult->user);
     }
     public function toArray(Request $request): array
     {
-        return $this->getUserResource()->toArray($request);
+        return [
+            'user' => $this->userResource, // vai renderizar como { "data": ... }
+            'auth' => $this->loginResult->accessTokenData,
+        ];
     }
 
     public function with($request): array
     {
-        $metaUser = $this->getUserResource()->with($request);
-
-        return array_merge(
-            $metaUser,
-            [
-                'auth' => [
-                    'access_token' => $this->loginResult->token,
-                    'token_type' => $this->loginResult->tokenType,
-                ],
-            ]
-        );
-    }
-
-    private function getUserResource(): UserResource
-    {
-        return new UserResource($this->loginResult->user);
+        return $this->userResource->with($request);
     }
 }
