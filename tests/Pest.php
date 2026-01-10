@@ -12,9 +12,11 @@
 */
 
 pest()->extend(Tests\TestCase::class)
- // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature');
 
+// garante que helpers estejam sempre disponíveis
+require_once __DIR__ . '/Support/AuthHelpers.php';
 /*
 |--------------------------------------------------------------------------
 | Expectations
