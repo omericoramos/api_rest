@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,6 +24,7 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'min:8'],
+            'device_name' => ['sometimes', 'string', 'max:255'],
         ];
     }
 
@@ -35,6 +36,8 @@ class LoginRequest extends FormRequest
             'password.required' => 'A senha é obrigatória.',
             'password.string' => 'A senha deve ser uma string.',
             'password.min' => 'A senha deve ter pelo menos :min caracteres.',
+            'device_name.string' => 'O device_name deve ser uma string.',
+            'device_name.max' => 'O device_name deve ter no máximo :max caracteres.',
         ];
     }
 }

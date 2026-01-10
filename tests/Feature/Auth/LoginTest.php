@@ -18,7 +18,7 @@ it('can login a user', function () {
 
     //Act
     /** @var \Illuminate\Foundation\Testing\TestCase $this */
-    $response = $this->postjson(api('login'), [
+    $response = $this->postjson(api('auth/login'), [
         'email' => $user->email,
         'password' => $password,
     ]);
@@ -26,15 +26,17 @@ it('can login a user', function () {
     //Assert
     $response->assertOk();
 
-    expect($response->json('data.id'))->toBe($user->id);
-    expect($response->json('data.email'))->toBe($user->email);
-    expect($response->json('auth.access_token'))->not->toBeNull();
-    expect($response->json('auth.token_type'))->toBe('Bearer');
+    expect($response->json('data.user.id'))->toBe($user->id);
+    expect($response->json('data.user.email'))->toBe($user->email);
+    expect($response->json('data.auth.access_token'))->not->toBeNull();
+    expect($response->json('data.auth.refresh_token'))->not->toBeNull();
+    expect($response->json('data.auth.refresh_expires_in'))->toBeNumeric()->toBeGreaterThan(0);
+    expect($response->json('data.auth.token_type'))->toBe('Bearer');
 
     $this->assertDatabaseHas('personal_access_tokens', [
         'tokenable_id' => $user->id,
         'tokenable_type' => User::class,
-        'name' => 'api-token',
+        'name' => 'web',
     ]);
 });
 
@@ -49,14 +51,14 @@ it('can access protected endpoint using bearer token', function () {
 
      //Act
     /** @var \Illuminate\Foundation\Testing\TestCase $this */
-    $login = $this->postjson(api('login'), [
+    $login = $this->postjson(api('auth/login'), [
         'email' => $user->email,
         'password' => $password,
     ]);
 
     //Assert
     $login->assertOk();
-    $token = $login->json('auth.access_token');
+    $token = $login->json('data.auth.access_token');
 
     $me = $this->withHeader('Authorization', 'Bearer ' . $token)
         ->getjson(api('me'));
@@ -74,7 +76,7 @@ it('fails login with invalid credentials', function () {
     ]);
 
     /** @var \Illuminate\Foundation\Testing\TestCase $this */
-    $response = $this->postJson(api('login'), [
+    $response = $this->postJson(api('auth/login'), [
         'email' => $user->email,
         'password' => 'wrong123',
     ]);

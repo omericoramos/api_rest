@@ -10,7 +10,6 @@ final readonly class LoginResultDto
 {
     public function __construct(
         public readonly User $user,
-        public readonly string $token,
-        public readonly string $tokenType = 'Bearer',
+        public readonly array $accessTokenData
     ) {}
 }

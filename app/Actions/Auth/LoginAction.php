@@ -11,6 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class LoginAction
 {
+    public function __construct(
+        private readonly IssueAccessTokenAction $issueAccessTokenAction,
+        private readonly IssueRefreshTokenAction $issueRefreshTokenAction,
+    ) {}
     public function execute(array $userAuth): LoginResultDto
     {
         $user = User::where('email', $userAuth['email'])->first();
@@ -18,11 +22,20 @@ class LoginAction
         if (!$user || !Hash::check($userAuth['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
-            ], 401);
+            ]);
         }
 
-        $token = $user->createToken('api-token')->plainTextToken;
+        $deviceName = (string) ($userAuth['device_name'] ?? 'web');
 
-        return new LoginResultDto(user: $user, token: $token);
+        $access = $this->issueAccessTokenAction->execute($user, $deviceName);
+        $refresh = $this->issueRefreshTokenAction->execute($user, $deviceName);
+
+        $accessTokenData = [
+            ...$access,
+            'refresh_token' => $refresh['refresh_token'],
+            'refresh_expires_in' => $refresh['refresh_expires_in'],
+        ];
+
+        return new LoginResultDto(user: $user, accessTokenData: $accessTokenData);
     }
 }
