@@ -38,8 +38,8 @@ php artisan test
 -   `POST /api/v1/users`
 -   `GET /api/v1/users/{id}`
 -   `PUT /api/v1/users/{id}`
--   `PUT /api/v1/users/{id}/password `(auht:sanctum)
--   `DELETE /api/v1/users/{id}` (auht:sanctum)
+-   `PUT /api/v1/users/{id}/password `(auth:sanctum)
+-   `DELETE /api/v1/users/{id}` (auth:sanctum)
 
 ## Status
 
